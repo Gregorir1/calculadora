@@ -706,8 +706,7 @@
      */
     async function extractReceiptWithGemini(dataUrl, mimeType) {
       const base64Data = dataUrl.split(',')[1];
-      const apiKey = getGeminiApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = '/api/gemini';
 
       const prompt = [
         'Eres un asistente experto en leer facturas y tiquetes de compra de Colombia (en pesos colombianos COP).',
@@ -782,8 +781,7 @@
      * con los ingredientes/empaques actuales según lo que el usuario quiere hacer.
      */
     async function estimateYieldWithGemini(goalText) {
-      const apiKey = getGeminiApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = '/api/gemini';
 
       const itemsList = state.items
         .map((i) => `- ${i.name} ($${i.cost} COP, categoría: ${i.category})`)
