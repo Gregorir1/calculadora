@@ -641,7 +641,14 @@
           delay *= 2;
           continue;
         }
-        throw new Error(`HTTP ${response.status}`);
+        let detail = '';
+        try {
+          const errData = await response.json();
+          detail = errData?.error?.message || errData?.error || '';
+        } catch (e) {
+          detail = '';
+        }
+        throw new Error(`HTTP ${response.status}${detail ? ': ' + detail : ''}`);
       }
     }
 
@@ -983,8 +990,8 @@
             status.textContent = `Extracción completada (${extractedItems.length} ${extractedItems.length === 1 ? 'ítem' : 'ítems'})`;
             showToast(`${extractedItems.length} ${extractedItems.length === 1 ? 'ítem extraído' : 'ítems extraídos'} de la factura`);
           } catch (err) {
-            status.textContent = 'No se pudo leer la factura';
-            showToast('Error al conectar con el servidor de IA en Vercel.');
+            status.textContent = `Error: ${err.message || 'No se pudo leer'}`;
+            showToast(err.message || 'Error al conectar con el servidor de IA en Vercel.');
           }
         };
         reader.readAsDataURL(file);
