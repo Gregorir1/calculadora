@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Cuánto Cobrar? — Calculadora para Emprendedores</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            emeraldBrand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Estilos base para sensación de app móvil nativa */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Personalización sutil de inputs range */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #059669;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -8px;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #059669;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    /* Animación suave para el toast */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+  <!-- Contenedor principal mobile-first -->
+  <div class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col pb-8">
+    <!-- Cabecera sticky -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight">¿Cuánto Cobrar?</h1>
+          <p class="text-[11px] font-medium text-slate-500">Calcula tu precio real en COP</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button
+          id="btnToggleApiKey"
+          type="button"
+          title="Configurar API Key de Gemini"
+          class="text-xs font-semibold text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 px-2.5 py-2 rounded-lg transition-colors flex items-center gap-1"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span>API Key</span>
+        </button>
+        <button
+          id="btnReset"
+          type="button"
+          title="Limpiar todo / Nuevo cálculo"
+          class="text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-2 rounded-lg transition-colors flex items-center gap-1"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Nuevo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel desplegable para configurar API Key cuando se abre el HTML descargado -->
+    <div id="apiKeyPanel" class="hidden bg-emerald-50 border-b border-emerald-200 px-4 py-3 space-y-2">
+      <div class="flex items-center justify-between">
+        <label for="geminiApiKeyInput" class="text-xs font-bold text-emerald-900">
+          API Key de Gemini (para usar fuera de este editor)
+        </label>
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[11px] font-semibold text-emerald-700 underline"
+        >
+          Conseguir gratis
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <input
+          id="geminiApiKeyInput"
+          type="password"
+          placeholder="Pega tu clave aquí (AIza...)"
+          class="flex-1 text-xs bg-white border border-emerald-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button
+          id="btnSaveApiKey"
+          type="button"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition shrink-0"
+        >
+          Guardar
+        </button>
+      </div>
+      <p class="text-[11px] text-emerald-800/80">
+        Se guarda solo en tu navegador. Si estás en la vista previa de este chat, puedes dejarla vacía.
+      </p>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="px-4 pt-4 space-y-4 flex-1">
+
+      <!-- 1. Nombre del producto -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <label for="productName" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          Nombre del producto
+        </label>
+        <input
+          id="productName"
+          type="text"
+          placeholder="Ej: Brownies artesanales"
+          class="w-full text-lg font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+        />
+      </section>
+
+      <!-- 2. Dos formas de ingresar gastos -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">1. Ingresar gastos</h2>
+          <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Auto-clasificación</span>
+        </div>
+
+        <!-- Opción A: Texto rápido -->
+        <div class="space-y-2">
+          <label for="quickExpenseInput" class="block text-xs text-slate-600">
+            Escribe lo que compraste separado por comas o líneas:
+          </label>
+          <textarea
+            id="quickExpenseInput"
+            rows="2"
+            placeholder="mantequilla 18000, cajas 12000, chocolate 24000"
+            class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 resize-none transition"
+          ></textarea>
+          <button
+            id="btnAddQuick"
+            type="button"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Agregar gastos
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-[11px] font-semibold text-slate-400 uppercase">o escanea</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <!-- Opción B: Foto de factura / Simular -->
+        <div class="grid grid-cols-2 gap-2">
+          <label
+            for="receiptInput"
+            class="cursor-pointer bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-xs py-3 px-2 rounded-xl border border-slate-200 transition flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Subir foto factura
+            <input id="receiptInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button
+            id="btnSimulateReceipt"
+            type="button"
+            class="bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-800 font-semibold text-xs py-3 px-2 rounded-xl border border-amber-200 transition flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Simular factura leída
+          </button>
+        </div>
+
+        <!-- Vista previa de la foto subida -->
+        <div id="receiptPreviewContainer" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
+          <img id="receiptPreviewImg" src="" alt="Vista previa de factura" class="w-full max-h-40 object-cover" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/80 to-transparent p-2 flex items-center justify-between">
+            <span id="receiptStatusText" class="text-[11px] font-medium text-white">Analizando factura...</span>
+            <button id="btnRemoveReceipt" type="button" class="text-[11px] bg-white/90 text-slate-800 font-semibold px-2 py-0.5 rounded-md">
+              Quitar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Clasificación automática en 3 bloques editables -->
+      <!-- Bloque A: Ingredientes / Materiales -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 class="text-sm font-bold text-slate-900">Ingredientes / Materiales</h2>
+          </div>
+          <span id="subtotalIngredients" class="text-sm font-extrabold text-emerald-700">$0</span>
+        </div>
+        <div id="listIngredients" class="space-y-2">
+          <!-- Render dinámico -->
+        </div>
+        <button
+          type="button"
+          data-add-category="ingredientes"
+          class="w-full text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 py-2 rounded-xl transition"
+        >
+          + Añadir ítem manual
+        </button>
+      </section>
+
+      <!-- Bloque B: Empaques -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <h2 class="text-sm font-bold text-slate-900">Empaques</h2>
+          </div>
+          <span id="subtotalPackaging" class="text-sm font-extrabold text-amber-700">$0</span>
+        </div>
+        <div id="listPackaging" class="space-y-2">
+          <!-- Render dinámico -->
+        </div>
+        <button
+          type="button"
+          data-add-category="empaques"
+          class="w-full text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 py-2 rounded-xl transition"
+        >
+          + Añadir empaque manual
+        </button>
+      </section>
+
+      <!-- Asistente IA: ¿Qué quieres hacer con estos insumos? -->
+      <section class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-4 border border-emerald-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✦</span>
+            <h2 class="text-sm font-bold text-emerald-950">¿Qué quieres hacer?</h2>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-white/80 px-2 py-0.5 rounded-full border border-emerald-200">Con IA</span>
+        </div>
+        <p class="text-xs text-emerald-900/80">
+          Cuéntanos qué producto o presentación vas a preparar con estos ingredientes para estimar cuántos te salen y el costo por unidad.
+        </p>
+        <textarea
+          id="aiGoalInput"
+          rows="2"
+          placeholder="Ej: Quiero hacer brownies de 60g o cajas de 12 brownies, ¿cuántos puedo sacar con estos insumos?"
+          class="w-full text-xs bg-white border border-emerald-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none text-slate-800"
+        ></textarea>
+        <button
+          id="btnCalculateYieldAI"
+          type="button"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-semibold text-xs py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <span id="aiYieldBtnText">Calcular cuántos productos salen y su costo</span>
+        </button>
+        <div id="aiYieldResult" class="hidden bg-white/95 rounded-xl p-3 border border-emerald-200 space-y-1.5 text-xs text-slate-700">
+          <div class="flex items-center justify-between font-bold text-emerald-900">
+            <span id="aiYieldTitle">Estimación lista</span>
+            <span id="aiYieldBadge" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px]"></span>
+          </div>
+          <p id="aiYieldExplanation" class="leading-relaxed text-slate-600"></p>
+          <p id="aiYieldTip" class="text-[11px] font-medium text-emerald-700 pt-1 border-t border-slate-100 hidden"></p>
+        </div>
+      </section>
+
+      <!-- Bloque C: Gastos ocultos -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <h2 class="text-sm font-bold text-slate-900">Gastos ocultos</h2>
+          </div>
+          <span id="subtotalHidden" class="text-sm font-extrabold text-indigo-700">$0</span>
+        </div>
+        <p class="text-xs text-slate-500">Luz, gas, agua y desgaste sobre Ingredientes + Empaques.</p>
+        <div class="flex items-center gap-3 pt-1">
+          <input
+            id="hiddenPctRange"
+            type="range"
+            min="0"
+            max="40"
+            step="1"
+            class="flex-1"
+          />
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 w-20">
+            <input
+              id="hiddenPctInput"
+              type="number"
+              min="0"
+              max="100"
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none text-right"
+            />
+            <span class="text-xs font-bold text-slate-500 ml-0.5">%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Mano de obra y rendimiento -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            <h2 class="text-sm font-bold text-slate-900">Mano de obra y rendimiento</h2>
+          </div>
+          <span id="subtotalLabor" class="text-sm font-extrabold text-slate-800">$0</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="laborHours" class="block text-[11px] font-semibold text-slate-500 mb-1">Horas</label>
+            <input
+              id="laborHours"
+              type="number"
+              step="0.5"
+              min="0"
+              inputmode="decimal"
+              class="w-full text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="hourlyRate" class="block text-[11px] font-semibold text-slate-500 mb-1">Valor hora</label>
+            <input
+              id="hourlyRate"
+              type="number"
+              step="1000"
+              min="0"
+              inputmode="numeric"
+              class="w-full text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="batchUnits" class="block text-[11px] font-semibold text-slate-500 mb-1">Unidades</label>
+            <input
+              id="batchUnits"
+              type="number"
+              step="1"
+              min="1"
+              inputmode="numeric"
+              class="w-full text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Resultados claros y visuales -->
+      <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-5">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Costo real por unidad</p>
+            <p id="unitCostDisplay" class="text-2xl font-extrabold text-white mt-0.5">$0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Costo total lote</p>
+            <p id="totalCostDisplay" class="text-lg font-bold text-slate-200 mt-1">$0</p>
+          </div>
+        </div>
+
+        <!-- Barra de proporción horizontal -->
+        <div class="space-y-2">
+          <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-800">
+            <div id="barIngredients" class="bg-emerald-500 h-full transition-all duration-300" style="width: 25%"></div>
+            <div id="barPackaging" class="bg-amber-500 h-full transition-all duration-300" style="width: 25%"></div>
+            <div id="barHidden" class="bg-indigo-500 h-full transition-all duration-300" style="width: 25%"></div>
+            <div id="barLabor" class="bg-slate-400 h-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-300">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Materiales</span>
+              <span id="pctIngredients" class="font-semibold">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Empaques</span>
+              <span id="pctPackaging" class="font-semibold">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Ocultos</span>
+              <span id="pctHidden" class="font-semibold">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Mano obra</span>
+              <span id="pctLabor" class="font-semibold">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector de nivel de precio sugerido -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Nivel de precio sugerido</p>
+            <span id="selectedMarginLabel" class="text-[11px] font-bold text-emerald-400">Margen 40%</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-tier="amigable"
+              class="tier-btn rounded-xl p-2.5 text-center border transition-all"
+            >
+              <span class="block text-xs font-bold">Amigable</span>
+              <span class="block text-[10px] opacity-80">25% margen</span>
+            </button>
+            <button
+              type="button"
+              data-tier="justo"
+              class="tier-btn rounded-xl p-2.5 text-center border transition-all"
+            >
+              <span class="block text-xs font-bold">Justo</span>
+              <span class="block text-[10px] opacity-80">40% margen</span>
+            </button>
+            <button
+              type="button"
+              data-tier="boutique"
+              class="tier-btn rounded-xl p-2.5 text-center border transition-all"
+            >
+              <span class="block text-xs font-bold">Boutique</span>
+              <span class="block text-[10px] opacity-80">60% margen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta destacada del precio sugerido -->
+        <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-xs text-slate-400">Precio sugerido por unidad</p>
+              <p id="suggestedUnitPrice" class="text-3xl font-extrabold text-emerald-400 tracking-tight">$0</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-slate-400">Lote completo</p>
+              <p id="suggestedBatchPrice" class="text-base font-bold text-white">$0</p>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-700 flex items-center justify-between text-xs">
+            <span class="text-slate-300">Ganancia neta:</span>
+            <span class="font-bold text-emerald-300">
+              <span id="unitProfit">$0</span> / und · <span id="batchProfit">$0</span> total
+            </span>
+          </div>
+        </div>
+
+        <!-- Vista previa editable + Botón WhatsApp -->
+        <div class="space-y-2.5">
+          <label for="whatsappPreview" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Mensaje para WhatsApp (editable)
+          </label>
+          <textarea
+            id="whatsappPreview"
+            rows="3"
+            class="w-full text-xs text-slate-100 bg-slate-800 border border-slate-700 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none leading-relaxed"
+          ></textarea>
+          <button
+            id="btnCopyWhatsapp"
+            type="button"
+            class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span id="copyBtnText">Copiar cotización para WhatsApp</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast de notificaciones (reemplaza alert()) -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 whitespace-nowrap"
+  ></div>
+
+  <script>
+    /**
+     * ¿Cuánto Cobrar? — Lógica principal
+     * Persiste el estado en localStorage y actualiza todos los cálculos en tiempo real.
+     */
+    const STORAGE_KEY = 'cuanto_cobrar_state_v1';
+    const API_KEY_STORAGE = 'cuanto_cobrar_gemini_key';
+
+    // Obtener la API Key guardada localmente (vacía en vista previa para que el entorno la inyecte)
+    function getGeminiApiKey() {
+      try {
+        return localStorage.getItem(API_KEY_STORAGE) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // Palabras clave para clasificar automáticamente en "Empaques"
+    const PACKAGING_KEYWORDS = [
+      'caja', 'cajas', 'bolsa', 'bolsas', 'empaque', 'empaques',
+      'cinta', 'cintas', 'etiqueta', 'etiquetas', 'sticker', 'stickers',
+      'vaso', 'vasos', 'frasco', 'frascos', 'servilleta', 'servilletas',
+      'moño', 'moños', 'domo', 'domos', 'papel', 'kraft', 'liston', 'listón'
+    ];
+
+    // Márgenes de ganancia sobre venta: Precio = Costo / (1 - margen)
+    const TIER_MARGINS = {
+      amigable: 0.25,
+      justo: 0.40,
+      boutique: 0.60,
+    };
+
+    // Estado por defecto
+    const getDefaultState = () => ({
+      productName: 'Brownies artesanales',
+      items: [
+        { id: '1', name: 'Mantequilla', cost: 18000, category: 'ingredientes' },
+        { id: '2', name: 'Chocolate oscuro', cost: 24000, category: 'ingredientes' },
+        { id: '3', name: 'Cajas kraft', cost: 12000, category: 'empaques' },
+      ],
+      hiddenPct: 15,
+      laborHours: 2.5,
+      hourlyRate: 15000,
+      batchUnits: 12,
+      selectedTier: 'justo',
+      whatsappCustom: '',
+    });
+
+    let state = loadState();
+    let toastTimeout = null;
+    let isWhatsappEditedManually = false;
+
+    // Utilidades de formato COP
+    function formatCOP(amount) {
+      const value = Math.round(Number(amount) || 0);
+      return '$' + value.toLocaleString('es-CO');
+    }
+
+    // Generar ID único
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    // Cargar estado desde localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    // Guardar estado en localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignorar errores de cuota de almacenamiento
+      }
+    }
+
+    // Mostrar notificación breve (toast)
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden', 'toast-enter');
+      void toast.offsetWidth; // Reflow para reiniciar animación
+      toast.classList.add('toast-enter');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Clasificar un ítem según palabras clave
+    function classifyItem(name) {
+      const normalized = name.toLowerCase();
+      return PACKAGING_KEYWORDS.some((kw) => normalized.includes(kw))
+        ? 'empaques'
+        : 'ingredientes';
+    }
+
+    /**
+     * Parsear texto rápido de gastos.
+     * Soporta formatos como:
+     * "mantequilla 18000, cajas 12.000, chocolate 24000"
+     * o separados por saltos de línea.
+     */
+    function parseQuickExpenses(text) {
+      const segments = text
+        .split(/[\n,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const added = [];
+      for (const seg of segments) {
+        // Buscar el último número en el segmento (con o sin puntos/comas de miles)
+        const match = seg.match(/^(.*?)\s+\$?\s*([\d.]+)$/);
+        if (match) {
+          const name = match[1].trim();
+          const rawNum = match[2].replace(/\./g, '');
+          const cost = parseInt(rawNum, 10);
+          if (name && !isNaN(cost) && cost >= 0) {
+            added.push({
+              id: uid(),
+              name: name.charAt(0).toUpperCase() + name.slice(1),
+              cost,
+              category: classifyItem(name),
+            });
+          }
+        }
+      }
+      return added;
+    }
+
+    // Cargar ejemplo realista de factura leída
+    function loadSimulatedReceipt() {
+      const simulatedItems = [
+        { id: uid(), name: 'Chocolate Cobertura 1kg', cost: 24000, category: 'ingredientes' },
+        { id: uid(), name: 'Mantequilla Bloque 500g', cost: 18000, category: 'ingredientes' },
+        { id: uid(), name: 'Harina Repostería 1kg (2 ud)', cost: 10000, category: 'ingredientes' },
+        { id: uid(), name: 'Azúcar Refinada 1kg', cost: 4800, category: 'ingredientes' },
+        { id: uid(), name: 'Huevos Panal x30', cost: 15000, category: 'ingredientes' },
+        { id: uid(), name: 'Cinta / Accesorios Decorativos', cost: 3500, category: 'ingredientes' },
+        { id: uid(), name: '12 Caja Kraft para postre 15x15', cost: 12000, category: 'empaques' },
+      ];
+      state.items.push(...simulatedItems);
+      saveState();
+      renderAll();
+      showToast('Factura simulada: 7 ítems ($87.300)');
+    }
+
+    /**
+     * Realizar fetch con backoff exponencial para manejar límites de tasa (429/5xx).
+     */
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if (attempt < maxRetries && (response.status === 429 || response.status >= 500)) {
+          await new Promise((res) => setTimeout(res, delay));
+          delay *= 2;
+          continue;
+        }
+        throw new Error(`HTTP ${response.status}`);
+      }
+    }
+
+    /**
+     * Extraer ítems reales de una foto de factura usando Gemini Vision API.
+     */
+    async function extractReceiptWithGemini(dataUrl, mimeType) {
+      const base64Data = dataUrl.split(',')[1];
+      const apiKey = getGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const prompt = [
+        'Eres un asistente experto en leer facturas y tiquetes de compra de Colombia (en pesos colombianos COP).',
+        'Extrae únicamente los productos comprados en la factura con:',
+        '- name: nombre descriptivo del producto (si indica cantidad o presentación, inclúyela).',
+        '- cost: precio total de esa línea en COP como número entero sin puntos, comas ni signo $. Ejemplo: 24000.',
+        '- category: "empaques" si es caja, bolsa, empaque, etiqueta, vaso, frasco, sticker o domo; de lo contrario "ingredientes".',
+        'Ignora encabezados, fecha, hora, cajero, NIT, dirección, subtotales, totales e impuestos.',
+      ].join('\n');
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType || 'image/jpeg',
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                cost: { type: 'INTEGER' },
+                category: { type: 'STRING', enum: ['ingredientes', 'empaques'] },
+              },
+              required: ['name', 'cost', 'category'],
+            },
+          },
+        },
+      };
+
+      const response = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('No se recibió respuesta de la IA');
+      }
+
+      const parsed = JSON.parse(rawText);
+      if (!Array.isArray(parsed)) {
+        throw new Error('Formato de respuesta inválido');
+      }
+
+      return parsed
+        .filter((item) => item && item.name && Number(item.cost) >= 0)
+        .map((item) => ({
+          id: uid(),
+          name: String(item.name).trim(),
+          cost: Math.round(Number(item.cost)),
+          category: item.category === 'empaques' ? 'empaques' : 'ingredientes',
+        }));
+    }
+
+    /**
+     * Estimar con Gemini cuántas unidades o presentaciones se pueden sacar
+     * con los ingredientes/empaques actuales según lo que el usuario quiere hacer.
+     */
+    async function estimateYieldWithGemini(goalText) {
+      const apiKey = getGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const itemsList = state.items
+        .map((i) => `- ${i.name} ($${i.cost} COP, categoría: ${i.category})`)
+        .join('\n');
+
+      const prompt = [
+        'Eres un asesor experto en costos de repostería, gastronomía y emprendimientos en Colombia.',
+        `El usuario tiene estos insumos cargados:\n${itemsList}`,
+        `El usuario dice que quiere hacer: "${goalText}"`,
+        'Calcula de forma realista:',
+        '1. suggestedProductName: nombre corto del producto o presentación (ej: "Brownies individuales 60g" o "Cajas de 12 brownies").',
+        '2. estimatedUnits: número entero de unidades vendibles que se pueden sacar realmente considerando el insumo limitante.',
+        '3. explanation: explicación breve y clara (2-3 frases) indicando cuál insumo alcanza justo o sobra y cómo se llegó a ese número.',
+        '4. tip: un consejo corto práctico para optimizar el costo o el empaque.',
+      ].join('\n\n');
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              suggestedProductName: { type: 'STRING' },
+              estimatedUnits: { type: 'INTEGER' },
+              explanation: { type: 'STRING' },
+              tip: { type: 'STRING' },
+            },
+            required: ['suggestedProductName', 'estimatedUnits', 'explanation', 'tip'],
+          },
+        },
+      };
+
+      const response = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Sin respuesta de IA');
+      return JSON.parse(rawText);
+    }
+
+    // Renderizar una lista editable (Ingredientes o Empaques)
+    function renderCategoryList(containerId, category) {
+      const container = document.getElementById(containerId);
+      const filtered = state.items.filter((item) => item.category === category);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <p class="text-xs text-slate-400 text-center py-2 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            No hay ítems aún.
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <input
+              type="text"
+              value="${item.name.replace(/"/g, '&quot;')}"
+              data-id="${item.id}"
+              data-field="name"
+              placeholder="Nombre"
+              class="item-input flex-1 min-w-0 text-xs font-semibold text-slate-800 bg-transparent px-1.5 py-1 focus:outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 rounded-md"
+            />
+            <div class="flex items-center bg-white border border-slate-200 rounded-lg px-2 py-1 w-24 shrink-0">
+              <span class="text-[11px] text-slate-400 mr-0.5">$</span>
+              <input
+                type="number"
+                value="${item.cost}"
+                data-id="${item.id}"
+                data-field="cost"
+                inputmode="numeric"
+                class="item-input w-full text-xs font-bold text-slate-900 bg-transparent focus:outline-none text-right"
+              />
+            </div>
+            <button
+              type="button"
+              data-move-id="${item.id}"
+              title="Mover a ${category === 'ingredientes' ? 'Empaques' : 'Ingredientes'}"
+              class="move-btn p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-delete-id="${item.id}"
+              title="Eliminar"
+              class="delete-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Calcular totales y actualizar UI de resultados
+    function updateCalculations() {
+      const ingredientsSum = state.items
+        .filter((i) => i.category === 'ingredientes')
+        .reduce((acc, i) => acc + (Number(i.cost) || 0), 0);
+
+      const packagingSum = state.items
+        .filter((i) => i.category === 'empaques')
+        .reduce((acc, i) => acc + (Number(i.cost) || 0), 0);
+
+      const hiddenCost = (ingredientsSum + packagingSum) * ((Number(state.hiddenPct) || 0) / 100);
+      const laborCost = (Number(state.laborHours) || 0) * (Number(state.hourlyRate) || 0);
+      const totalBatchCost = ingredientsSum + packagingSum + hiddenCost + laborCost;
+
+      const units = Math.max(1, Number(state.batchUnits) || 1);
+      const unitCost = totalBatchCost / units;
+
+      // Subtotales en cada tarjeta
+      document.getElementById('subtotalIngredients').textContent = formatCOP(ingredientsSum);
+      document.getElementById('subtotalPackaging').textContent = formatCOP(packagingSum);
+      document.getElementById('subtotalHidden').textContent = formatCOP(hiddenCost);
+      document.getElementById('subtotalLabor').textContent = formatCOP(laborCost);
+
+      // Costos reales
+      document.getElementById('totalCostDisplay').textContent = formatCOP(totalBatchCost);
+      document.getElementById('unitCostDisplay').textContent = formatCOP(unitCost);
+
+      // Barra de proporción horizontal
+      const safeTotal = totalBatchCost > 0 ? totalBatchCost : 1;
+      const pIng = Math.round((ingredientsSum / safeTotal) * 100);
+      const pPack = Math.round((packagingSum / safeTotal) * 100);
+      const pHid = Math.round((hiddenCost / safeTotal) * 100);
+      const pLab = Math.max(0, 100 - pIng - pPack - pHid);
+
+      document.getElementById('barIngredients').style.width = totalBatchCost > 0 ? `${pIng}%` : '25%';
+      document.getElementById('barPackaging').style.width = totalBatchCost > 0 ? `${pPack}%` : '25%';
+      document.getElementById('barHidden').style.width = totalBatchCost > 0 ? `${pHid}%` : '25%';
+      document.getElementById('barLabor').style.width = totalBatchCost > 0 ? `${pLab}%` : '25%';
+
+      document.getElementById('pctIngredients').textContent = totalBatchCost > 0 ? `${pIng}%` : '0%';
+      document.getElementById('pctPackaging').textContent = totalBatchCost > 0 ? `${pPack}%` : '0%';
+      document.getElementById('pctHidden').textContent = totalBatchCost > 0 ? `${pHid}%` : '0%';
+      document.getElementById('pctLabor').textContent = totalBatchCost > 0 ? `${pLab}%` : '0%';
+
+      // Precio sugerido según margen sobre venta: Precio = Costo / (1 - margen)
+      const margin = TIER_MARGINS[state.selectedTier] || 0.40;
+      const suggestedUnitPrice = unitCost / (1 - margin);
+      const suggestedBatchPrice = suggestedUnitPrice * units;
+      const unitProfit = suggestedUnitPrice - unitCost;
+      const batchProfit = suggestedBatchPrice - totalBatchCost;
+
+      document.getElementById('selectedMarginLabel').textContent = `Margen ${Math.round(margin * 100)}%`;
+      document.getElementById('suggestedUnitPrice').textContent = formatCOP(suggestedUnitPrice);
+      document.getElementById('suggestedBatchPrice').textContent = formatCOP(suggestedBatchPrice);
+      document.getElementById('unitProfit').textContent = formatCOP(unitProfit);
+      document.getElementById('batchProfit').textContent = formatCOP(batchProfit);
+
+      // Estilos de botones de nivel
+      document.querySelectorAll('.tier-btn').forEach((btn) => {
+        const isActive = btn.dataset.tier === state.selectedTier;
+        if (isActive) {
+          btn.className = 'tier-btn rounded-xl p-2.5 text-center border bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm transition-all';
+        } else {
+          btn.className = 'tier-btn rounded-xl p-2.5 text-center border bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700 transition-all';
+        }
+      });
+
+      // Generar mensaje de WhatsApp si no fue editado manualmente
+      if (!isWhatsappEditedManually) {
+        const prod = state.productName.trim() || 'nuestro producto';
+        const message = `¡Hola! Te paso la cotización de *${prod}* ✨\n• Cantidad: ${units} ${units === 1 ? 'unidad' : 'unidades'}\n• Valor por unidad: ${formatCOP(suggestedUnitPrice)}\n• Total del lote: ${formatCOP(suggestedBatchPrice)}\n¿Te gustaría agendar tu pedido?`;
+        document.getElementById('whatsappPreview').value = message;
+      }
+    }
+
+    // Renderizar toda la interfaz
+    function renderAll() {
+      document.getElementById('productName').value = state.productName;
+      document.getElementById('hiddenPctRange').value = state.hiddenPct;
+      document.getElementById('hiddenPctInput').value = state.hiddenPct;
+      document.getElementById('laborHours').value = state.laborHours;
+      document.getElementById('hourlyRate').value = state.hourlyRate;
+      document.getElementById('batchUnits').value = state.batchUnits;
+
+      renderCategoryList('listIngredients', 'ingredientes');
+      renderCategoryList('listPackaging', 'empaques');
+      updateCalculations();
+    }
+
+    // Eventos iniciales
+    function bindEvents() {
+      // Panel de API Key
+      const apiKeyPanel = document.getElementById('apiKeyPanel');
+      const apiKeyInput = document.getElementById('geminiApiKeyInput');
+      apiKeyInput.value = getGeminiApiKey();
+
+      document.getElementById('btnToggleApiKey').addEventListener('click', () => {
+        apiKeyPanel.classList.toggle('hidden');
+      });
+
+      document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        try {
+          if (key) {
+            localStorage.setItem(API_KEY_STORAGE, key);
+            showToast('API Key guardada en este navegador');
+          } else {
+            localStorage.removeItem(API_KEY_STORAGE);
+            showToast('API Key eliminada');
+          }
+        } catch (e) {
+          showToast('No se pudo guardar la clave');
+        }
+        apiKeyPanel.classList.add('hidden');
+      });
+
+      // Nombre del producto
+      document.getElementById('productName').addEventListener('input', (e) => {
+        state.productName = e.target.value;
+        isWhatsappEditedManually = false;
+        saveState();
+        updateCalculations();
+      });
+
+      // Agregar gastos rápidos
+      document.getElementById('btnAddQuick').addEventListener('click', () => {
+        const input = document.getElementById('quickExpenseInput');
+        const text = input.value.trim();
+        if (!text) {
+          showToast('Escribe al menos un gasto (ej: mantequilla 18000)');
+          return;
+        }
+        const parsed = parseQuickExpenses(text);
+        if (parsed.length === 0) {
+          showToast('Formato no reconocido. Ej: mantequilla 18000, cajas 12000');
+          return;
+        }
+        state.items.push(...parsed);
+        input.value = '';
+        isWhatsappEditedManually = false;
+        saveState();
+        renderAll();
+        showToast(`${parsed.length} ${parsed.length === 1 ? 'gasto agregado' : 'gastos agregados'}`);
+      });
+
+      // Subir foto de factura con lectura real por Gemini Vision API
+      document.getElementById('receiptInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const preview = document.getElementById('receiptPreviewContainer');
+          const img = document.getElementById('receiptPreviewImg');
+          const status = document.getElementById('receiptStatusText');
+          const dataUrl = ev.target.result;
+
+          img.src = dataUrl;
+          status.textContent = 'Leyendo factura con IA...';
+          preview.classList.remove('hidden');
+
+          try {
+            const extractedItems = await extractReceiptWithGemini(dataUrl, file.type);
+            if (extractedItems.length === 0) {
+              status.textContent = 'No se detectaron productos en la imagen';
+              showToast('No encontramos ítems claros en la factura');
+              return;
+            }
+            state.items.push(...extractedItems);
+            isWhatsappEditedManually = false;
+            saveState();
+            renderAll();
+            status.textContent = `Extracción completada (${extractedItems.length} ${extractedItems.length === 1 ? 'ítem' : 'ítems'})`;
+            showToast(`${extractedItems.length} ${extractedItems.length === 1 ? 'ítem extraído' : 'ítems extraídos'} de la factura`);
+          } catch (err) {
+            status.textContent = 'No se pudo leer la factura';
+            if (!getGeminiApiKey()) {
+              apiKeyPanel.classList.remove('hidden');
+              showToast('Si abriste el HTML fuera del chat, ingresa tu API Key arriba');
+            } else {
+              showToast('Error al conectar con la IA. Revisa tu API Key o usa "Simular".');
+            }
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Quitar foto
+      document.getElementById('btnRemoveReceipt').addEventListener('click', () => {
+        document.getElementById('receiptPreviewContainer').classList.add('hidden');
+        document.getElementById('receiptInput').value = '';
+      });
+
+      // Botón simular factura leída
+      document.getElementById('btnSimulateReceipt').addEventListener('click', () => {
+        isWhatsappEditedManually = false;
+        loadSimulatedReceipt();
+      });
+
+      // Botón IA: Calcular cuántos productos salen con los insumos cargados
+      document.getElementById('btnCalculateYieldAI').addEventListener('click', async () => {
+        const goalInput = document.getElementById('aiGoalInput');
+        const goal = goalInput.value.trim();
+        if (state.items.length === 0) {
+          showToast('Primero agrega ingredientes o carga una factura');
+          return;
+        }
+        if (!goal) {
+          showToast('Escribe qué producto quieres hacer');
+          goalInput.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnCalculateYieldAI');
+        const btnText = document.getElementById('aiYieldBtnText');
+        const resultBox = document.getElementById('aiYieldResult');
+
+        btn.disabled = true;
+        btnText.textContent = 'Analizando tus insumos...';
+
+        try {
+          const data = await estimateYieldWithGemini(goal);
+          const units = Math.max(1, Number(data.estimatedUnits) || 1);
+
+          state.batchUnits = units;
+          if (data.suggestedProductName) {
+            state.productName = data.suggestedProductName;
+          }
+          isWhatsappEditedManually = false;
+          saveState();
+          renderAll();
+
+          document.getElementById('aiYieldTitle').textContent = data.suggestedProductName || 'Resultado estimado';
+          document.getElementById('aiYieldBadge').textContent = `${units} ${units === 1 ? 'unidad' : 'unidades'}`;
+          document.getElementById('aiYieldExplanation').textContent = data.explanation || '';
+
+          const tipEl = document.getElementById('aiYieldTip');
+          if (data.tip) {
+            tipEl.textContent = `Tip: ${data.tip}`;
+            tipEl.classList.remove('hidden');
+          } else {
+            tipEl.classList.add('hidden');
+          }
+
+          resultBox.classList.remove('hidden');
+          showToast(`Rendimiento actualizado a ${units} ${units === 1 ? 'unidad' : 'unidades'}`);
+        } catch (err) {
+          if (!getGeminiApiKey()) {
+            apiKeyPanel.classList.remove('hidden');
+            showToast('Si abriste el HTML fuera del chat, ingresa tu API Key arriba');
+          } else {
+            showToast('No se pudo calcular el rendimiento. Intenta de nuevo.');
+          }
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = 'Calcular cuántos productos salen y su costo';
+        }
+      });
+
+      // Añadir ítem manual en cada bloque
+      document.querySelectorAll('[data-add-category]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const category = btn.dataset.addCategory;
+          state.items.push({
+            id: uid(),
+            name: category === 'empaques' ? 'Nuevo empaque' : 'Nuevo insumo',
+            cost: 0,
+            category,
+          });
+          isWhatsappEditedManually = false;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Delegación para editar, mover y eliminar ítems
+      ['listIngredients', 'listPackaging'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', (e) => {
+          if (!e.target.classList.contains('item-input')) return;
+          const itemId = e.target.dataset.id;
+          const field = e.target.dataset.field;
+          const item = state.items.find((i) => i.id === itemId);
+          if (!item) return;
+          item[field] = field === 'cost' ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
+          isWhatsappEditedManually = false;
+          saveState();
+          updateCalculations();
+        });
+
+        el.addEventListener('click', (e) => {
+          const deleteBtn = e.target.closest('.delete-btn');
+          if (deleteBtn) {
+            state.items = state.items.filter((i) => i.id !== deleteBtn.dataset.deleteId);
+            isWhatsappEditedManually = false;
+            saveState();
+            renderAll();
+            return;
+          }
+          const moveBtn = e.target.closest('.move-btn');
+          if (moveBtn) {
+            const item = state.items.find((i) => i.id === moveBtn.dataset.moveId);
+            if (item) {
+              item.category = item.category === 'ingredientes' ? 'empaques' : 'ingredientes';
+              isWhatsappEditedManually = false;
+              saveState();
+              renderAll();
+              showToast(`Movido a ${item.category === 'empaques' ? 'Empaques' : 'Ingredientes'}`);
+            }
+          }
+        });
+      });
+
+      // Gastos ocultos (slider + input)
+      const syncHiddenPct = (val) => {
+        const num = Math.max(0, Math.min(100, Number(val) || 0));
+        state.hiddenPct = num;
+        document.getElementById('hiddenPctRange').value = Math.min(40, num);
+        document.getElementById('hiddenPctInput').value = num;
+        isWhatsappEditedManually = false;
+        saveState();
+        updateCalculations();
+      };
+      document.getElementById('hiddenPctRange').addEventListener('input', (e) => syncHiddenPct(e.target.value));
+      document.getElementById('hiddenPctInput').addEventListener('input', (e) => syncHiddenPct(e.target.value));
+
+      // Mano de obra y rendimiento
+      document.getElementById('laborHours').addEventListener('input', (e) => {
+        state.laborHours = Math.max(0, Number(e.target.value) || 0);
+        isWhatsappEditedManually = false;
+        saveState();
+        updateCalculations();
+      });
+      document.getElementById('hourlyRate').addEventListener('input', (e) => {
+        state.hourlyRate = Math.max(0, Number(e.target.value) || 0);
+        isWhatsappEditedManually = false;
+        saveState();
+        updateCalculations();
+      });
+      document.getElementById('batchUnits').addEventListener('input', (e) => {
+        state.batchUnits = Math.max(1, Number(e.target.value) || 1);
+        isWhatsappEditedManually = false;
+        saveState();
+        updateCalculations();
+      });
+
+      // Selector de nivel de precio
+      document.querySelectorAll('.tier-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedTier = btn.dataset.tier;
+          isWhatsappEditedManually = false;
+          saveState();
+          updateCalculations();
+        });
+      });
+
+      // Edición manual del mensaje de WhatsApp
+      document.getElementById('whatsappPreview').addEventListener('input', () => {
+        isWhatsappEditedManually = true;
+      });
+
+      // Copiar cotización al portapapeles (usando execCommand para compatibilidad en iFrame)
+      document.getElementById('btnCopyWhatsapp').addEventListener('click', () => {
+        const textarea = document.getElementById('whatsappPreview');
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          const label = document.getElementById('copyBtnText');
+          label.textContent = '¡Copiado!';
+          showToast('Cotización lista para pegar en WhatsApp');
+          setTimeout(() => {
+            label.textContent = 'Copiar cotización para WhatsApp';
+          }, 2000);
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
+      });
+
+      // Limpiar todo / Nuevo cálculo
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state = {
+          productName: '',
+          items: [],
+          hiddenPct: 15,
+          laborHours: 1,
+          hourlyRate: 15000,
+          batchUnits: 1,
+          selectedTier: 'justo',
+          whatsappCustom: '',
+        };
+        isWhatsappEditedManually = false;
+        document.getElementById('receiptPreviewContainer').classList.add('hidden');
+        document.getElementById('receiptInput').value = '';
+        saveState();
+        renderAll();
+        showToast('Nuevo cálculo listo');
+      });
+    }
+
+    // Inicializar al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
